@@ -4,11 +4,11 @@ namespace KCNVrmModTool.VRM
 {
     public abstract class AbstractVrmController : IVrmController
     {
-        protected readonly MCP2221Device Device;
+        protected readonly II2cAdapter Device;
         protected readonly I2CommunicationHelper I2CHelper;
         protected const uint DefaultSpeed = 400000;
 
-        protected AbstractVrmController(MCP2221Device device)
+        protected AbstractVrmController(II2cAdapter device)
         {
             Device = device;
             I2CHelper = new I2CommunicationHelper(device);

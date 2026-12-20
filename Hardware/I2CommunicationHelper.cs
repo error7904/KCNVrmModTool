@@ -2,10 +2,10 @@
 {
     public class I2CommunicationHelper
     {
-        private readonly MCP2221Device _device;
+        private readonly II2cAdapter _device;
         private const int MaxRetries = 4;
 
-        public I2CommunicationHelper(MCP2221Device device)
+        public I2CommunicationHelper(II2cAdapter device)
         {
             _device = device;
         }

@@ -4,7 +4,7 @@ namespace KCNVrmModTool.VRM
 {
     public class PXE1610CController : AbstractVrmController
     {
-        public PXE1610CController(MCP2221Device device) : base(device)
+        public PXE1610CController(II2cAdapter device) : base(device)
         {
         }
 

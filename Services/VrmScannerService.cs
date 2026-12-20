@@ -4,11 +4,11 @@ namespace KCNVrmModTool.Services
 {
     public class VrmScannerService
     {
-        private readonly MCP2221Device _device;
+        private readonly II2cAdapter _device;
         private readonly I2CommunicationHelper _i2CHelper;
         private const uint DefaultSpeed = 400000;
 
-        public VrmScannerService(MCP2221Device device)
+        public VrmScannerService(II2cAdapter device)
         {
             _device = device;
             _i2CHelper = new I2CommunicationHelper(device);

@@ -4,7 +4,7 @@ namespace KCNVrmModTool.VRM
 {
     public class TPS53679Controller : AbstractVrmController
     {
-        public TPS53679Controller(MCP2221Device device) : base(device)
+        public TPS53679Controller(II2cAdapter device) : base(device)
         {
         }
 

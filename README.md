@@ -67,6 +67,41 @@
 
 6. 刷写完毕后，断电再开机。机器功率墙解锁完毕。
 
+## CH341A 支持 (本 Fork 新增)
+
+本 Fork 在原版基础上增加了 **CH341A** USB 转 I²C 编程器支持，不加 `-ch341` 时行为与原版完全一致 (使用 MCP2221a)。
+
+### 准备
+1. 安装 WCH 官方 **[CH341PAR 驱动](https://www.wch.cn/downloads/CH341PAR_ZIP.html)**，编程器跳线置于 I2C/SPI 模式。
+2. `CH341DLL.DLL` (32 位) 需与 `KCNVrmModTool.exe` 放在同一目录 (Release 包内已附带)。
+3. 接线：仅连接 **SDA / SCL / GND**，**不要接 VCC**。
+
+> ### ⚠ 常见黑色 CH341A 编程器为 5V 电平，服务器 VRM PMBus 为 3.3V。请改装为 3.3V 或使用 I²C 电平转换模块，否则可能损坏主板。
+
+### 用法
+```bash
+:: 只读检测总线上有应答的地址 (建议先执行，确认接线正常)
+KCNVrmModTool -ch341 -detect 08 77
+
+:: 扫描 VRM
+KCNVrmModTool -ch341 -scan 20 7f
+
+:: 刷写 (型号与地址按上文对应机型)
+KCNVrmModTool -ch341 -PXE1610C 40 42
+```
+
+| 全局选项 | 说明 |
+|---|---|
+| `-ch341` | 使用 CH341A (默认 MCP2221a) |
+| `-speed N` | I²C 速度 20/100/400/750 kHz，默认 100 (CH341 不支持时钟拉伸，不建议提高) |
+| `-ackmask XX` | 应答字节中 NAK 位掩码，默认 `80` (已实测) |
+| `-v` | 打印 CH341A 原始收发字节 |
+| `-nopause` | 结束时不等待按键 |
+
+### 实现说明
+- 新增 `Hardware/II2cAdapter.cs` 抽象接口，`MCP2221Device` 与新增的 `CH341Device` 均实现该接口，VRM 控制器逻辑未改动。
+- `CH341Device` 使用 I²C 原始命令流 (`mCH341A_CMD_I2C_STREAM`) 组包，逐字节获取 ACK 状态，保证 `-scan` 与型号检测在 CH341A 上可靠工作。
+
 ## 工作原理
 
 **KCNVrmModTool** 通过修改服务器主板上 **VRM(电压调节模块)控制器** 的参数来解除功率限制。具体原理如下：

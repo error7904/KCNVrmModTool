@@ -1,8 +1,10 @@
 ﻿namespace KCNVrmModTool.Hardware
 {
-    public class MCP2221Device
+    public class MCP2221Device : II2cAdapter
     {
         public bool IsConnected { get; private set; }
+
+        public string Name => "MCP2221a";
 
         public bool Initialize()
         {

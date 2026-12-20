@@ -4,7 +4,7 @@ namespace KCNVrmModTool.VRM
 {
     public class MP2955AController : AbstractVrmController
     {
-        public MP2955AController(MCP2221Device device) : base(device)
+        public MP2955AController(II2cAdapter device) : base(device)
         {
         }
 
