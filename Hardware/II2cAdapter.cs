@@ -1,3 +1,10 @@
+﻿// KCNVrmModTool-CH341 - https://github.com/error7904/KCNVrmModTool
+// Copyright (C) 2026 error7904
+// Part of a modified version of KCNVrmModTool by 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
+//
+// This program is free software: you can redistribute it and/or modify it under the terms of
+// the GNU Affero General Public License as published by the Free Software Foundation, version 3.
+// This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
 namespace KCNVrmModTool.Hardware
 {
     /// <summary>

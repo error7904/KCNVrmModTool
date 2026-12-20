@@ -1,4 +1,11 @@
-﻿using KCNVrmModTool.Hardware;
+﻿// KCNVrmModTool-CH341 - https://github.com/error7904/KCNVrmModTool
+// Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
+// Modified by error7904 on 2026-12-19: use II2cAdapter instead of MCP2221Device.
+//
+// This program is free software: you can redistribute it and/or modify it under the terms of
+// the GNU Affero General Public License as published by the Free Software Foundation, version 3.
+// This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+using KCNVrmModTool.Hardware;
 
 namespace KCNVrmModTool.Services
 {

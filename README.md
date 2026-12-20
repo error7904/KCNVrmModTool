@@ -1,6 +1,8 @@
-# KCNVrmModTool
+# KCNVrmModTool-CH341
 
-> 一个用于解锁服务器VRM功率墙(破解大功率CPU)的通用工具。
+> 一个用于解锁服务器VRM功率墙(破解大功率CPU)的通用工具。支持 **MCP2221a** 与 **CH341A**。
+>
+> 本项目是 [JDDKCN/KCNVrmModTool](https://github.com/JDDKCN/KCNVrmModTool) 的修改版本，由 error7904 独立维护，与原作者无关。问题请在本仓库提交 Issue，不要打扰原作者。
 
 > ### ⚠ 警告: 破解大功率存在风险，包括可能失去原厂保修及潜在的硬件损坏风险。请三思而后行。对于造成的任何后果，开发者不承担任何责任。
 > 
@@ -23,7 +25,7 @@
 |-----------------|---------|
 | ![MCP2221a](./Docs/images/MCP2221a.png) | ![JST-SH4pin](./Docs/images/JST.png) |
 
-2. 安装 **[MCP2221a 驱动 (点击下载)](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/SoftwareLibraries/Firmware/MCP2221_Windows_Driver_2021-02-22.zip)** 及 **[本程序 (点击前往最新 Releases 处)](https://github.com/JDDKCN/KCNVrmModTool/releases)** 。
+2. 安装 **[MCP2221a 驱动 (点击下载)](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/SoftwareLibraries/Firmware/MCP2221_Windows_Driver_2021-02-22.zip)** 及 **[本程序 (点击前往最新 Releases 处)](https://github.com/error7904/KCNVrmModTool/releases)** 。
 
 3. 将服务器断电。找到位于 **主板靠风扇侧** 的丝印标识为 **2C0_PWR** 的 **VRM控制器 3针刷写公头**：
    - 以主板上印有**小箭头**的对应针脚定义为**主板第一针脚**
@@ -67,9 +69,9 @@
 
 6. 刷写完毕后，断电再开机。机器功率墙解锁完毕。
 
-## CH341A 支持 (本 Fork 新增)
+## CH341A 支持 (本版本新增)
 
-本 Fork 在原版基础上增加了 **CH341A** USB 转 I²C 编程器支持，不加 `-ch341` 时行为与原版完全一致 (使用 MCP2221a)。
+本版本在原版基础上增加了 **CH341A** USB 转 I²C 编程器支持，不加 `-ch341` 时行为与原版完全一致 (使用 MCP2221a)。
 
 ### 准备
 1. 安装 WCH 官方 **[CH341PAR 驱动](https://www.wch.cn/downloads/CH341PAR_ZIP.html)**，编程器跳线置于 I2C/SPI 模式。
@@ -121,5 +123,10 @@ KCNVrmModTool -ch341 -PXE1610C 40 42
 ## 免责声明
 本项目仅供研究交流用，禁止用于商业及非法用途。使用本项目造成的事故与损失，与作者无关。本项目完全免费，如果您是花钱买的，说明您被骗了。请尽快退款，以减少您的损失。
 
-## 原项目
-本项目 Fork 自 [**JDDKCN/KCNVrmModTool**](https://github.com/JDDKCN/KCNVrmModTool)，感谢原作者 剧毒的KCN。
+## 来源与协议
+
+- 原项目：[**JDDKCN/KCNVrmModTool**](https://github.com/JDDKCN/KCNVrmModTool)，Copyright (C) 2023-2025 剧毒的KCN，感谢原作者。
+- 修改部分：Copyright (C) 2026 error7904，修改内容见 [CHANGELOG.md](CHANGELOG.md)，各源文件头部也有标注。
+- 本项目沿用原项目的 [**GNU AGPL-3.0**](LICENSE) 协议发布，你可以在相同协议下自由使用、修改和再发布，但必须保留版权声明、公开修改后的源代码。
+- 本程序不提供任何担保 (WITHOUT ANY WARRANTY)。
+- 第三方组件说明见 [NOTICE.md](NOTICE.md)。

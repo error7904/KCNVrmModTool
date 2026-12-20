@@ -1,4 +1,11 @@
-﻿using KCNVrmModTool.Hardware;
+﻿// KCNVrmModTool-CH341 - https://github.com/error7904/KCNVrmModTool
+// Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
+// Modified by error7904 on 2026-12-19: added CH341A adapter selection, global options and -detect command.
+//
+// This program is free software: you can redistribute it and/or modify it under the terms of
+// the GNU Affero General Public License as published by the Free Software Foundation, version 3.
+// This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+using KCNVrmModTool.Hardware;
 using KCNVrmModTool.Models;
 using KCNVrmModTool.Services;
 using KCNVrmModTool.VRM;
@@ -9,7 +16,7 @@ namespace KCNVrmModTool
 {
     internal class Program
     {
-        private static readonly string Title = "KCNVrmModTool V1.0.0-ch341 - VRM修改程序 (MCP2221a / CH341A)";
+        private static readonly string Title = "KCNVrmModTool-CH341 V1.0.0 - VRM修改程序 (MCP2221a / CH341A)";
 
         private static bool _useCh341;
         private static bool _verbose;
@@ -23,8 +30,11 @@ namespace KCNVrmModTool
             Console.InputEncoding = Encoding.UTF8;
             Console.Title = Title;
             Console.WriteLine(Title);
+            Console.WriteLine("https://github.com/error7904/KCNVrmModTool");
+            Console.WriteLine("Modified version (C) 2026 error7904. Based on:");
             Console.WriteLine("https://github.com/JDDKCN/KCNVrmModTool");
-            Console.WriteLine("Copyright 2023-2025 剧毒的KCN, All Rights Reserved. (CH341A 适配版)\n");
+            Console.WriteLine("Copyright 2023-2025 剧毒的KCN, All Rights Reserved.");
+            Console.WriteLine("本程序以 GNU AGPL-3.0 协议发布，不提供任何担保 (WITHOUT ANY WARRANTY)，详见 LICENSE。\n");
 
             if (!ParseGlobalOptions(ref args))
             {
