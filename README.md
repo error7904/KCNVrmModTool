@@ -121,9 +121,5 @@ KCNVrmModTool -ch341 -PXE1610C 40 42
 ## 免责声明
 本项目仅供研究交流用，禁止用于商业及非法用途。使用本项目造成的事故与损失，与作者无关。本项目完全免费，如果您是花钱买的，说明您被骗了。请尽快退款，以减少您的损失。
 
-## 其他平台
-前往我的 [**B站主页**](https://space.bilibili.com/475547854/) : 剧毒的KCN
-
-关注我的 [**Twitter账号**](https://twitter.com/2233KCN03) : @2233kcn03
-
-加入我的 [**QQ交流群**](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=_-W8U_Mrz_nOu3eD_u3VGiPICKe9t7zY&authKey=rB2PW5mIrIY3ARjMqqWtw%2F2Qpejm5EArmuy95Wq1GfC7gLzUzTRATTnULKUKtb76&noverify=0&group_code=1140538395) : 1140538395
+## 原项目
+本项目 Fork 自 [**JDDKCN/KCNVrmModTool**](https://github.com/JDDKCN/KCNVrmModTool)，感谢原作者 剧毒的KCN。
