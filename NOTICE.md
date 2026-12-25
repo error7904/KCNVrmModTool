@@ -1,9 +1,9 @@
 # NOTICE
 
 ## 本项目
-**VrmModTool**
+**LGA3647-VrmModTool**
 Copyright (C) 2026 error7904
-https://github.com/error7904/VrmModTool
+https://github.com/error7904/LGA3647-VrmModTool
 
 本项目是下列作品的独立衍生与修改版本，沿用 **GNU Affero General Public License v3.0 (AGPL-3.0)** 发布（详见 [LICENSE](LICENSE)）：
 

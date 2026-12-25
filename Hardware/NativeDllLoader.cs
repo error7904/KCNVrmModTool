@@ -1,4 +1,4 @@
-﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// LGA3647-VrmModTool - https://github.com/error7904/LGA3647-VrmModTool
 // Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
 // Modified by error7904 on 2026-12-25: fixed LoadLibrary SetLastError, nullable annotations, updated namespace.
 //
@@ -8,7 +8,7 @@
 
 using System.Runtime.InteropServices;
 
-namespace VrmModTool.Hardware
+namespace LGA3647VrmModTool.Hardware
 {
     public static class NativeDllLoader
     {
@@ -66,7 +66,7 @@ namespace VrmModTool.Hardware
             try
             {
                 byte[] dllData = Properties.Resources.MCP2221DLL_UM_x86;
-                _tempFileName = Path.Combine(Path.GetTempPath(), $"vrmmodtool-mcp2221-{Guid.NewGuid():N}.dll");
+                _tempFileName = Path.Combine(Path.GetTempPath(), $"lga3647-vrmmodtool-mcp2221-{Guid.NewGuid():N}.dll");
                 File.WriteAllBytes(_tempFileName, dllData);
 
                 _dllHandle = LoadLibrary(_tempFileName);

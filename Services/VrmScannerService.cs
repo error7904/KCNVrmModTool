@@ -1,4 +1,4 @@
-﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// LGA3647-VrmModTool - https://github.com/error7904/LGA3647-VrmModTool
 // Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
 // Modified by error7904 on 2026-12-19, 2026-12-25: use II2cAdapter/I2cHelper, added scan summary & suggested command.
 //
@@ -6,9 +6,9 @@
 // the GNU Affero General Public License as published by the Free Software Foundation, version 3.
 // This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
 
-using VrmModTool.Hardware;
+using LGA3647VrmModTool.Hardware;
 
-namespace VrmModTool.Services
+namespace LGA3647VrmModTool.Services
 {
     public sealed record DiscoveredVrm(byte Address, string Model, string? Details = null);
 
@@ -118,7 +118,7 @@ namespace VrmModTool.Services
             if (found.Count == 0)
             {
                 Console.WriteLine("扫描完成：未识别到受支持的 VRM 控制器。");
-                Console.WriteLine("提示：可先运行 VrmModTool -detect 确认总线上是否有应答地址，并检查接线与 BMC 状态。");
+                Console.WriteLine("提示：可先运行 LGA3647-VrmModTool -detect 确认总线上是否有应答地址，并检查接线与 BMC 状态。");
                 return;
             }
 
@@ -127,7 +127,7 @@ namespace VrmModTool.Services
             foreach (var group in found.GroupBy(v => v.Model))
             {
                 string addrs = string.Join(' ', group.Select(v => v.Address.ToString("X2")));
-                Console.WriteLine($"  VrmModTool -{group.Key} {addrs}");
+                Console.WriteLine($"  LGA3647-VrmModTool -{group.Key} {addrs}");
             }
         }
     }

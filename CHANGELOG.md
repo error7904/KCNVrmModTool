@@ -1,11 +1,11 @@
 # CHANGELOG
 
-本文件记录 **VrmModTool** 相对原项目 [JDDKCN/KCNVrmModTool](https://github.com/JDDKCN/KCNVrmModTool)（基于提交 `c2710ee`）的全部变更。
+本文件记录 **LGA3647-VrmModTool** 相对原项目 [JDDKCN/KCNVrmModTool](https://github.com/JDDKCN/KCNVrmModTool)（基于提交 `c2710ee`）的全部变更。
 
 ## v2.0.0 (2026-12-25)
 
 ### 项目更名与独立维护
-- 正式更名为 **VrmModTool**（解决方案 `VrmModTool.sln`、工程 `VrmModTool.csproj`、命名空间 `VrmModTool.*`、产物 `VrmModTool.exe`），避免与原作者个人标识 `KCN` 混淆，同时保留完整 AGPL-3.0 版权与溯源声明。
+- 正式更名为 **LGA3647-VrmModTool**（解决方案 `LGA3647-VrmModTool.sln`、工程 `LGA3647-VrmModTool.csproj`、命名空间 `LGA3647VrmModTool.*`、产物 `LGA3647-VrmModTool.exe`），避免与原作者个人标识 `KCN` 混淆，同时保留完整 AGPL-3.0 版权与溯源声明。
 - 全面重写 `README.md`，整理双编程器接线说明、机型参考表、命令行文档与常见问题排查，移除了原免责声明中与 AGPL-3.0 冲突的限制性表述。
 
 ### 功能与体验优化

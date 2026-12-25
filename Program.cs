@@ -1,6 +1,6 @@
-﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// LGA3647-VrmModTool - https://github.com/error7904/LGA3647-VrmModTool
 // Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
-// Modified by error7904 on 2026-12-19, 2026-12-25: renamed to VrmModTool, auto-detect adapter, parse-first CLI,
+// Modified by error7904 on 2026-12-19, 2026-12-25: renamed to LGA3647-VrmModTool, auto-detect adapter, parse-first CLI,
 //   pre-flash confirmation, -detect command, proper exit codes.
 //
 // This program is free software: you can redistribute it and/or modify it under the terms of
@@ -8,17 +8,17 @@
 // This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
 
 using System.Text;
-using VrmModTool.Hardware;
-using VrmModTool.Models;
-using VrmModTool.Services;
-using VrmModTool.VRM;
+using LGA3647VrmModTool.Hardware;
+using LGA3647VrmModTool.Models;
+using LGA3647VrmModTool.Services;
+using LGA3647VrmModTool.VRM;
 
-namespace VrmModTool
+namespace LGA3647VrmModTool
 {
     internal static class Program
     {
         private const string Version = "2.0.0";
-        private static readonly string Title = $"VrmModTool v{Version} - LGA3647 服务器 VRM 功率墙解锁工具 (CH341A / MCP2221a)";
+        private static readonly string Title = $"LGA3647-VrmModTool v{Version} - LGA3647 服务器 VRM 功率墙解锁工具 (CH341A / MCP2221a)";
 
         private static int Main(string[] args)
         {
@@ -59,7 +59,7 @@ namespace VrmModTool
         private static void PrintBanner()
         {
             Console.WriteLine(Title);
-            Console.WriteLine("https://github.com/error7904/VrmModTool");
+            Console.WriteLine("https://github.com/error7904/LGA3647-VrmModTool");
             Console.WriteLine("Copyright (C) 2026 error7904. Derivative of JDDKCN/KCNVrmModTool (C) 2023-2025 剧毒的KCN.");
             Console.WriteLine("License: GNU AGPL-3.0 | WITHOUT ANY WARRANTY | 仅限 LGA3647 平台\n");
         }
@@ -234,7 +234,7 @@ namespace VrmModTool
         private static void PrintUsage()
         {
             Console.WriteLine("用法:");
-            Console.WriteLine("  VrmModTool [全局选项] <命令> [地址...]\n");
+            Console.WriteLine("  LGA3647-VrmModTool [全局选项] <命令> [地址...]\n");
             Console.WriteLine("命令（不区分大小写，地址为十六进制，支持 0x 前缀）:");
             Console.WriteLine("  -detect [start] [end]      只读列出有应答的 I²C 地址（默认 08 77）");
             Console.WriteLine("  -scan [start] [end]        扫描受支持的 VRM 控制器（默认 20 7F）");
@@ -254,10 +254,10 @@ namespace VrmModTool
             Console.WriteLine("  -nopause                   结束时不等待按键");
             Console.WriteLine("  -h, --help                 显示此帮助信息\n");
             Console.WriteLine("示例:");
-            Console.WriteLine("  VrmModTool -detect");
-            Console.WriteLine("  VrmModTool -scan");
-            Console.WriteLine("  VrmModTool -PXE1610C 40 42");
-            Console.WriteLine("  VrmModTool -ch341 -v -detect 28");
+            Console.WriteLine("  LGA3647-VrmModTool -detect");
+            Console.WriteLine("  LGA3647-VrmModTool -scan");
+            Console.WriteLine("  LGA3647-VrmModTool -PXE1610C 40 42");
+            Console.WriteLine("  LGA3647-VrmModTool -ch341 -v -detect 28");
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// LGA3647-VrmModTool - https://github.com/error7904/LGA3647-VrmModTool
 // Copyright (C) 2026 error7904
 // Derivative work based on KCNVrmModTool by 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
 //
@@ -8,7 +8,7 @@
 
 using System.Runtime.InteropServices;
 
-namespace VrmModTool.Hardware
+namespace LGA3647VrmModTool.Hardware
 {
     /// <summary>
     /// CH341A (USB 1a86:5512, CH341PAR 驱动) I²C 实现。

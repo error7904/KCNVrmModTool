@@ -1,4 +1,4 @@
-﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// LGA3647-VrmModTool - https://github.com/error7904/LGA3647-VrmModTool
 // Copyright (C) 2026 error7904
 // Derivative work based on KCNVrmModTool by 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
 //
@@ -6,7 +6,7 @@
 // the GNU Affero General Public License as published by the Free Software Foundation, version 3.
 // This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
 
-namespace VrmModTool.Hardware
+namespace LGA3647VrmModTool.Hardware
 {
     /// <summary>
     /// USB-I²C 桥接器抽象接口。
