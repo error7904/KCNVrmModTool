@@ -1,16 +1,23 @@
-﻿// KCNVrmModTool-CH341 - https://github.com/error7904/KCNVrmModTool
+﻿// VrmModTool - https://github.com/error7904/VrmModTool
 // Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
-// Modified by error7904 on 2026-12-19: use II2cAdapter instead of MCP2221Device.
+// Modified by error7904 on 2026-12-19, 2026-12-25: use II2cAdapter, hex register constants, updated namespace.
 //
 // This program is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation, version 3.
 // This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
-using KCNVrmModTool.Hardware;
 
-namespace KCNVrmModTool.VRM
+using VrmModTool.Hardware;
+
+namespace VrmModTool.VRM
 {
-    public class MP2955AController : AbstractVrmController
+    public sealed class MP2955AController : AbstractVrmController
     {
+        private const byte RegDeviceId = 0xBF;
+        private const byte RegIccMax = 0xEF;
+        private const byte CmdStore = 0x15;
+
+        public override string ModelName => "MP2955A";
+
         public MP2955AController(II2cAdapter device) : base(device)
         {
         }
@@ -20,62 +27,54 @@ namespace KCNVrmModTool.VRM
             byte i2cAddress = GetI2CAddress(address);
             byte[] idData = new byte[4];
 
-            int result = I2CHelper.ReadBlock(i2cAddress, idData, 2, DefaultSpeed, 0, 191);
-            if (result != 0 || idData[0] != 85 || idData[1] != 37) // 0x55, 0x25
-                return false;
-
-            return true;
+            int result = I2CHelper.ReadBlock(i2cAddress, idData, 2, DefaultSpeed, 0x00, RegDeviceId);
+            return result == 0 && idData[0] == 0x55 && idData[1] == 0x25;
         }
 
         public override int SetIccMaxToMaximum(byte address)
         {
             byte i2cAddress = GetI2CAddress(address);
-            int result = 0;
             int currentIccMax = 0;
             byte[] data = new byte[8];
             byte[] idData = new byte[4];
 
-            // Verify device type
-            result = I2CHelper.ReadBlock(i2cAddress, idData, 2, DefaultSpeed, 0, 191);
+            Console.WriteLine($"[0x{address:X2}] 校验 MP2955A...");
+
+            int result = I2CHelper.ReadBlock(i2cAddress, idData, 2, DefaultSpeed, 0x00, RegDeviceId);
             if (result == 0)
                 LogReadSuccess("Page00", "cmdBF", idData, 2);
             else
                 LogReadError("Page00", "cmdBF", 2);
 
-            if (result != 0 || idData[0] != 85 || idData[1] != 37) // 0x55, 0x25
+            if (result != 0 || idData[0] != 0x55 || idData[1] != 0x25)
             {
-                Console.WriteLine("MP2955A not found\n");
+                Console.WriteLine($"[0x{address:X2}] 未检测到 MP2955A，已跳过。\n");
                 return -1;
             }
 
-            Console.WriteLine("MP2955A found: starting modd\n");
+            Console.WriteLine($"[0x{address:X2}] 已确认 MP2955A，开始修改...");
 
-            // Read current ICC_MAX
+            // 读取当前 ICC_MAX
+            Array.Clear(data, 0, data.Length);
+            result = I2CHelper.ReadBlock(i2cAddress, data, 1, DefaultSpeed, 0x00, RegIccMax);
+            currentIccMax = data[0];
             if (result == 0)
-            {
-                Array.Clear(data, 0, data.Length);
-                result = I2CHelper.ReadBlock(i2cAddress, data, 1, DefaultSpeed, 0, 239);
-                currentIccMax = data[0];
+                LogReadSuccess("Page00", "cmdEF", data, 1);
+            else
+                LogReadError("Page00", "cmdEF", 1);
 
-                if (result == 0)
-                    LogReadSuccess("Page00", "cmdEF", data, 1);
-                else
-                    LogReadError("Page00", "cmdEF", 1);
-            }
-
-            // Skip if already at maximum
-            if (currentIccMax == 255 && result == 0)
+            if (result == 0 && currentIccMax == 0xFF)
             {
-                Console.WriteLine(" ICC_MAX already 255A - modification skipped.\n");
+                Console.WriteLine($"[0x{address:X2}] ICC_MAX 已经是 255A (0xFF)，无需修改。\n");
                 return 0;
             }
 
-            // Set ICC_MAX to maximum
+            // 写入 ICC_MAX = 0xFF
             if (result == 0)
             {
-                data[0] = 239;
-                data[1] = 255; // 0xFF
-                result = I2CHelper.WriteBlock(i2cAddress, data, 2, DefaultSpeed, 0);
+                data[0] = RegIccMax;
+                data[1] = 0xFF;
+                result = I2CHelper.WriteBlock(i2cAddress, data, 2, DefaultSpeed, 0x00);
 
                 if (result == 0)
                     LogWriteSuccess("Page00", "cmdEF", "FF");
@@ -83,11 +82,11 @@ namespace KCNVrmModTool.VRM
                     LogWriteError("Page00", "cmdEF", "FF");
             }
 
-            // Verify ICC_MAX was set
+            // 回读校验
             if (result == 0)
             {
                 Array.Clear(data, 0, data.Length);
-                result = I2CHelper.ReadBlock(i2cAddress, data, 1, DefaultSpeed, 0, 239);
+                result = I2CHelper.ReadBlock(i2cAddress, data, 1, DefaultSpeed, 0x00, RegIccMax);
 
                 if (result == 0)
                     LogReadSuccess("Page00", "cmdEF", data, 1);
@@ -95,11 +94,11 @@ namespace KCNVrmModTool.VRM
                     LogReadError("Page00", "cmdEF", 1);
             }
 
-            // Store command
+            // 保存到非易失性存储
             if (result == 0)
             {
-                data[0] = 21;
-                result = I2CHelper.WriteBlock(i2cAddress, data, 1, DefaultSpeed, 0);
+                data[0] = CmdStore;
+                result = I2CHelper.WriteBlock(i2cAddress, data, 1, DefaultSpeed, 0x00);
 
                 if (result == 0)
                     LogWriteSuccess("Page00", "cmd15", "");
@@ -111,11 +110,11 @@ namespace KCNVrmModTool.VRM
 
             if (result != 0)
             {
-                Console.WriteLine("MP2955A modd error\n");
+                Console.WriteLine($"[0x{address:X2}] MP2955A 修改失败。\n");
                 return -1;
             }
 
-            Console.WriteLine("MP2955A modd successful\n");
+            Console.WriteLine($"[0x{address:X2}] MP2955A 修改成功。\n");
             return 0;
         }
     }

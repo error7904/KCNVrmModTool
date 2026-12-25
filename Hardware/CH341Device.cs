@@ -1,20 +1,21 @@
-﻿// KCNVrmModTool-CH341 - https://github.com/error7904/KCNVrmModTool
+﻿// VrmModTool - https://github.com/error7904/VrmModTool
 // Copyright (C) 2026 error7904
-// Part of a modified version of KCNVrmModTool by 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
+// Derivative work based on KCNVrmModTool by 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
 //
 // This program is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation, version 3.
 // This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+
 using System.Runtime.InteropServices;
 
-namespace KCNVrmModTool.Hardware
+namespace VrmModTool.Hardware
 {
     /// <summary>
-    /// CH341A (USB 1a86:5512, CH341PAR 驱动) I2C 实现。
-    /// 所有事务均用 I2C 原始命令流 (mCH341A_CMD_I2C_STREAM) 组包，
-    /// 每个输出字节都使用 "STM_OUT 长度0" 方式发送，从而拿到逐字节的 ACK 状态。
+    /// CH341A (USB 1a86:5512, CH341PAR 驱动) I²C 实现。
+    /// 所有事务均通过 I²C 原始命令流 (mCH341A_CMD_I2C_STREAM) 组包，
+    /// 每个输出字节采用 "STM_OUT 长度 0" 发送以获取逐字节 ACK 状态。
     /// </summary>
-    public class CH341Device : II2cAdapter
+    public sealed class CH341Device : II2cAdapter
     {
         private const string Dll = "CH341DLL.DLL"; // 32 位进程使用；随程序附带
 
@@ -28,31 +29,45 @@ namespace KCNVrmModTool.Hardware
         private static extern bool CH341SetStream(uint iIndex, uint iMode);
 
         [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
-        private static extern bool CH341WriteRead(uint iIndex, uint iWriteLength, byte[] iWriteBuffer,
-            uint iReadStep, uint iReadTimes, ref uint oReadLength, byte[] oReadBuffer);
+        private static extern bool CH341WriteRead(
+            uint iIndex,
+            uint iWriteLength,
+            byte[] iWriteBuffer,
+            uint iReadStep,
+            uint iReadTimes,
+            ref uint oReadLength,
+            byte[] oReadBuffer);
 
-        // CH341DLL.H 中的命令定义
+        // CH341DLL.H 命令定义
         private const byte CMD_I2C_STREAM = 0xAA;
         private const byte I2C_STM_STA = 0x74;
         private const byte I2C_STM_STO = 0x75;
-        private const byte I2C_STM_OUT = 0x80; // 长度0 => 发送1字节并返回应答
-        private const byte I2C_STM_IN = 0xC0;  // 低6位为长度(带ACK)，长度0 => 读1字节不应答
+        private const byte I2C_STM_OUT = 0x80; // 长度 0 => 发送 1 字节并返回应答状态字节
+        private const byte I2C_STM_IN = 0xC0;  // 低 6 位为长度(带 ACK)，长度 0 => 读 1 字节不应答(NAK)
         private const byte I2C_STM_END = 0x00;
         private const int PacketLength = 32;
 
         private readonly uint _index;
         private bool _opened;
 
-        public string Name => "CH341A";
+        public string Name => $"CH341A (#{_index})";
 
-        /// <summary>ACK 状态字节中表示 NAK 的位，默认 0x80 (bit 7)，可用 -ackmask 修改。</summary>
+        /// <summary>ACK 状态字节中表示 NAK 的位掩码，默认 0x80 (bit 7，已实测)。</summary>
         public byte NakMask { get; set; } = 0x80;
 
-        /// <summary>打印原始收发字节，用于确认 ACK 判断是否正确。</summary>
+        /// <summary>打印原始收发字节，用于调试接线与 ACK 判断。</summary>
         public bool Verbose { get; set; }
 
-        /// <summary>SCL 速度: 0=20k 1=100k 2=400k 3=750k</summary>
+        /// <summary>SCL 速度模式: 0=20kHz, 1=100kHz (默认), 2=400kHz, 3=750kHz。</summary>
         public uint SpeedMode { get; set; } = 1;
+
+        public string SpeedLabel => (SpeedMode & 0x03) switch
+        {
+            0 => "20kHz",
+            1 => "100kHz",
+            2 => "400kHz",
+            _ => "750kHz"
+        };
 
         public CH341Device(uint index = 0)
         {
@@ -61,22 +76,25 @@ namespace KCNVrmModTool.Hardware
 
         public bool Open(out string error)
         {
-            error = "";
+            error = string.Empty;
             try
             {
                 IntPtr h = CH341OpenDevice(_index);
                 if (h == IntPtr.Zero || h == new IntPtr(-1))
                 {
-                    error = "CH341A 设备未找到 (请确认已安装 CH341PAR 驱动且编程器处于 I2C/SPI 模式)。";
+                    error = $"CH341A 设备 #{_index} 未找到（请确认已安装 CH341PAR 驱动且编程器处于 I2C/SPI 模式）。";
                     return false;
                 }
+
                 _opened = true;
 
                 if (!CH341SetStream(_index, SpeedMode & 0x03))
                 {
-                    error = "CH341SetStream 设置 I2C 速度失败。";
+                    Close();
+                    error = "CH341SetStream 设置 I²C 速度失败。";
                     return false;
                 }
+
                 return true;
             }
             catch (DllNotFoundException)
@@ -86,7 +104,7 @@ namespace KCNVrmModTool.Hardware
             }
             catch (BadImageFormatException)
             {
-                error = "CH341DLL.DLL 位数不匹配 (本程序为 32 位，需要 32 位 CH341DLL.DLL)。";
+                error = "CH341DLL.DLL 位数不匹配（本程序为 32 位，需要 32 位 CH341DLL.DLL）。";
                 return false;
             }
         }
@@ -100,15 +118,28 @@ namespace KCNVrmModTool.Hardware
             }
         }
 
+        public void Dispose() => Close();
+
         public int WriteBlock(byte address, byte[] data, uint length, uint speed, byte usesPec)
         {
-            // [AA][STA][OUT0 addr][OUT0 d0]...[STO][END]
-            var cmd = new List<byte> { CMD_I2C_STREAM, I2C_STM_STA, I2C_STM_OUT, (byte)(address & 0xFE) };
+            if (!_opened)
+                return -9;
+
+            // [AA][STA][OUT0 addrW][OUT0 d0]...[STO][END]
+            var cmd = new List<byte>(6 + (int)length * 2)
+            {
+                CMD_I2C_STREAM,
+                I2C_STM_STA,
+                I2C_STM_OUT,
+                (byte)(address & 0xFE)
+            };
+
             for (int i = 0; i < length; i++)
             {
                 cmd.Add(I2C_STM_OUT);
                 cmd.Add(data[i]);
             }
+
             cmd.Add(I2C_STM_STO);
             cmd.Add(I2C_STM_END);
 
@@ -124,17 +155,20 @@ namespace KCNVrmModTool.Hardware
 
         public int ReadBlock(byte address, byte[] data, uint length, uint speed, byte usesPec, byte regIndex)
         {
+            if (!_opened)
+                return -9;
             if (length == 0 || length > 20)
                 return -10;
 
             // [AA][STA][OUT0 addrW][OUT0 reg][STA][OUT0 addrR][IN n-1 (ACK)][IN0 (NAK)][STO][END]
-            var cmd = new List<byte>
+            var cmd = new List<byte>(14)
             {
                 CMD_I2C_STREAM,
                 I2C_STM_STA, I2C_STM_OUT, (byte)(address & 0xFE),
                 I2C_STM_OUT, regIndex,
                 I2C_STM_STA, I2C_STM_OUT, (byte)(address | 0x01)
             };
+
             if (length > 1)
                 cmd.Add((byte)(I2C_STM_IN | (length - 1)));
             cmd.Add(I2C_STM_IN);
@@ -161,13 +195,17 @@ namespace KCNVrmModTool.Hardware
             var buf = new byte[PacketLength];
             uint got = 0;
             bool ok = CH341WriteRead(_index, (uint)cmd.Length, cmd, (uint)expected, 1, ref got, buf);
-            rsp = buf.Take((int)Math.Min(got, (uint)buf.Length)).ToArray();
+            int actualLen = (int)Math.Min(got, (uint)buf.Length);
+            rsp = new byte[actualLen];
+            if (actualLen > 0)
+                Array.Copy(buf, rsp, actualLen);
 
             if (Verbose)
             {
                 Console.WriteLine($"  [CH341] TX {BitConverter.ToString(cmd)}");
                 Console.WriteLine($"  [CH341] RX {(ok ? BitConverter.ToString(rsp) : "FAIL")} (expect {expected})");
             }
+
             return ok;
         }
 
@@ -175,11 +213,13 @@ namespace KCNVrmModTool.Hardware
         {
             if (rsp.Length < ackCount)
                 return -3;
+
             for (int i = 0; i < ackCount; i++)
             {
                 if ((rsp[i] & NakMask) != 0)
-                    return i == 0 ? -1 : -4; // -1: 地址无应答  -4: 数据无应答
+                    return i == 0 ? -1 : -4; // -1: 地址无应答, -4: 数据无应答
             }
+
             return 0;
         }
     }

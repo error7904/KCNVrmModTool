@@ -1,22 +1,30 @@
-﻿using System.Runtime.InteropServices;
+﻿// VrmModTool - https://github.com/error7904/VrmModTool
+// Original work Copyright (C) 2023-2025 剧毒的KCN (JDDKCN) - https://github.com/JDDKCN/KCNVrmModTool
+// Modified by error7904 on 2026-12-25: fixed LoadLibrary SetLastError, nullable annotations, updated namespace.
+//
+// This program is free software: you can redistribute it and/or modify it under the terms of
+// the GNU Affero General Public License as published by the Free Software Foundation, version 3.
+// This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
 
-namespace KCNVrmModTool.Hardware
+using System.Runtime.InteropServices;
+
+namespace VrmModTool.Hardware
 {
     public static class NativeDllLoader
     {
         private static IntPtr _dllHandle = IntPtr.Zero;
         private static string _tempFileName = string.Empty;
+        private static bool _exitHookRegistered;
 
-        [DllImport("kernel32.dll")]
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern IntPtr LoadLibrary(string dllToLoad);
 
-        [DllImport("kernel32.dll")]
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Ansi)]
         private static extern IntPtr GetProcAddress(IntPtr hModule, string procedureName);
 
-        [DllImport("kernel32.dll")]
+        [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool FreeLibrary(IntPtr hModule);
 
-        // 添加委托定义，与DLL中的函数签名匹配
         [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)]
         public delegate void DllInitDelegate();
 
@@ -43,38 +51,31 @@ namespace KCNVrmModTool.Hardware
             byte usesPEC,
             byte readRegIndex);
 
-        // 存储函数指针；；
-        public static DllInitDelegate DllInit;
-        public static GetConnectionStatusDelegate GetConnectionStatus;
-        public static SelectDevDelegate SelectDev;
-        public static SmbWriteBlockDelegate SmbWriteBlock;
-        public static SmbReadBlockDelegate SmbReadBlock;
+        public static DllInitDelegate? DllInit { get; private set; }
+        public static GetConnectionStatusDelegate? GetConnectionStatus { get; private set; }
+        public static SelectDevDelegate? SelectDev { get; private set; }
+        public static SmbWriteBlockDelegate? SmbWriteBlock { get; private set; }
+        public static SmbReadBlockDelegate? SmbReadBlock { get; private set; }
 
-        public static bool LoadDllFromResources()
+        public static bool LoadDllFromResources(out string error)
         {
+            error = string.Empty;
             if (_dllHandle != IntPtr.Zero)
-                return true; // DLL已加载
+                return true;
 
             try
             {
-                // 从资源中获取DLL数据
                 byte[] dllData = Properties.Resources.MCP2221DLL_UM_x86;
-
-                // 创建唯一临时文件路径
-                _tempFileName = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.dll");
-
-                // 将DLL数据写入临时文件
+                _tempFileName = Path.Combine(Path.GetTempPath(), $"vrmmodtool-mcp2221-{Guid.NewGuid():N}.dll");
                 File.WriteAllBytes(_tempFileName, dllData);
 
-                // 加载DLL
                 _dllHandle = LoadLibrary(_tempFileName);
                 if (_dllHandle == IntPtr.Zero)
                 {
-                    int error = Marshal.GetLastWin32Error();
-                    throw new Exception($"无法加载DLL: {_tempFileName}，错误代码: {error}");
+                    int win32Err = Marshal.GetLastWin32Error();
+                    throw new InvalidOperationException($"无法加载 MCP2221 DLL（Win32 错误码: {win32Err}）。");
                 }
 
-                // 获取函数指针并绑定到委托
                 IntPtr pDllInit = GetProcAddress(_dllHandle, "DllInit");
                 IntPtr pGetConnectionStatus = GetProcAddress(_dllHandle, "GetConnectionStatus");
                 IntPtr pSelectDev = GetProcAddress(_dllHandle, "SelectDev");
@@ -84,25 +85,27 @@ namespace KCNVrmModTool.Hardware
                 if (pDllInit == IntPtr.Zero || pGetConnectionStatus == IntPtr.Zero ||
                     pSelectDev == IntPtr.Zero || pSmbWriteBlock == IntPtr.Zero || pSmbReadBlock == IntPtr.Zero)
                 {
-                    throw new Exception("无法获取DLL中的函数指针");
+                    throw new InvalidOperationException("无法获取 MCP2221 DLL 中的导出函数指针。");
                 }
 
-                // 创建委托
                 DllInit = Marshal.GetDelegateForFunctionPointer<DllInitDelegate>(pDllInit);
                 GetConnectionStatus = Marshal.GetDelegateForFunctionPointer<GetConnectionStatusDelegate>(pGetConnectionStatus);
                 SelectDev = Marshal.GetDelegateForFunctionPointer<SelectDevDelegate>(pSelectDev);
                 SmbWriteBlock = Marshal.GetDelegateForFunctionPointer<SmbWriteBlockDelegate>(pSmbWriteBlock);
                 SmbReadBlock = Marshal.GetDelegateForFunctionPointer<SmbReadBlockDelegate>(pSmbReadBlock);
 
-                // 设置程序退出时清理DLL
-                AppDomain.CurrentDomain.ProcessExit += (s, e) => CleanupDll();
+                if (!_exitHookRegistered)
+                {
+                    AppDomain.CurrentDomain.ProcessExit += (_, _) => CleanupDll();
+                    _exitHookRegistered = true;
+                }
 
                 return true;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"加载DLL资源时出错: {ex.Message}");
-                CleanupDll(); // 清理任何部分创建的资源
+                error = $"加载 MCP2221 DLL 资源失败: {ex.Message}";
+                CleanupDll();
                 return false;
             }
         }
@@ -124,15 +127,15 @@ namespace KCNVrmModTool.Hardware
                         File.Delete(_tempFileName);
                         _tempFileName = string.Empty;
                     }
-                    catch (Exception ex)
+                    catch
                     {
-                        Console.WriteLine($"无法删除临时DLL文件: {ex.Message}");
+                        // 忽略退出时的临时文件删除异常
                     }
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"清理DLL时出错: {ex.Message}");
+                // 忽略退出清理异常
             }
         }
     }

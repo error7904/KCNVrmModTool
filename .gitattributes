@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.cs text eol=lf
+*.csproj text eol=lf
+*.resx text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf
+*.sln text eol=crlf
+*.dll binary
+*.exe binary
+*.png binary
